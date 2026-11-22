@@ -12,6 +12,7 @@ Los módulos de esta fase trabajan sobre **arrays mutables** (`number[]`), que s
 |--------|---------------|---------|:-----:|:------:|
 | [`naive_sort/`](naive_sort/) | [05_Naive_Sort](https://yorche3.github.io/programming_languages/core/algorithms/05_Naive_Sort/) | `npm test` (Jest + ts-jest) | 24 | ✅ |
 | [`data_structures_basics/`](data_structures_basics/) | [06_Data_Structures_Basics](https://yorche3.github.io/programming_languages/core/algorithms/06_Data_Structures_Basics/) | `npm test` (Jest + ts-jest) | 5 | ✅ |
+| [`data_structures_advanced/`](data_structures_advanced/) | [07_Data_Structures_Advanced](https://yorche3.github.io/programming_languages/core/algorithms/07_Data_Structures_Advanced/) | `npm test` (Jest + ts-jest) | 23 | ✅ |
 
 ---
 
@@ -29,7 +30,7 @@ algorithms/
 │   ├── test/
 │   │   └── naive_sort.test.ts   # 3 algoritmos × 8 casos
 │   └── README.md
-└── data_structures_basics/      # 06_Data_Structures_Basics
+├── data_structures_basics/      # 06_Data_Structures_Basics
     ├── package.json             # scripts test/build + devDependencies
     ├── tsconfig.json            # strict, ES2022, NodeNext
     ├── jest.config.cjs          # preset ts-jest, moduleNameMapper
@@ -47,6 +48,22 @@ algorithms/
     │   ├── stack.test.ts
     │   ├── queue.test.ts
     │   └── scenario-runner.ts
+    └── README.md
+└── data_structures_advanced/    # 07_Data_Structures_Advanced
+    ├── package.json             # scripts test/build + devDependencies
+    ├── tsconfig.json            # strict, ES2022, NodeNext
+    ├── jest.config.cjs          # preset ts-jest, moduleNameMapper
+    ├── .gitignore               # node_modules/, dist/, coverage/, package-lock.json
+    ├── src/
+    │   ├── index.ts             # barrel: Node, TreeNode, BinaryTree, Graph
+    │   ├── node.ts              # clase Node
+    │   ├── tree-node.ts         # clase TreeNode
+    │   ├── binary-tree.ts       # clase BinaryTree
+    │   └── graph.ts             # clase Graph y GraphNode interno
+    ├── test/
+    │   ├── tree-node.test.ts    # 5 tests
+    │   ├── binary-tree.test.ts  # 7 tests
+    │   └── graph.test.ts        # 11 tests
     └── README.md
 ```
 
@@ -85,6 +102,12 @@ npm test
 
 # Data Structures Basics Tests
 cd ../data_structures_basics
+npm install
+npm run build
+npm test
+
+# Data Structures Advanced Tests
+cd ../data_structures_advanced
 npm install
 npm run build
 npm test
