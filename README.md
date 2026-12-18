@@ -9,7 +9,7 @@ Proyectos en **TypeScript**, con scripts independientes compilados mediante `tsc
 | Módulo | Descripción |
 | ------ | ----------- |
 | [`core/foundations/`](core/foundations/) | **Fase 0 — Fundamentos**: `helloworld`, `hellouser`, `unit_test/calculator`, `numbers` |
-| [`core/algorithms/`](core/algorithms/) | **Fase 1 — Algoritmos Puros**: `naive_sort`, `data_structures_basics`, `data_structures_advanced` |
+| [`core/algorithms/`](core/algorithms/) | **Fase 1 — Algoritmos Puros**: `naive_sort`, `data_structures_basics`, `data_structures_advanced`, `efficient_sort` |
 
 ---
 
@@ -52,6 +52,12 @@ npm test
 
 # Data Structures Advanced tests
 cd ../data_structures_advanced
+npm install
+npm run build
+npm test
+
+# Efficient Sort tests
+cd ../efficient_sort
 npm install
 npm run build
 npm test
