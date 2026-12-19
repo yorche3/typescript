@@ -1,23 +1,7 @@
-// efficient_sort — Quick, Merge, Heap y árbol rojo-negro LLRB 2-3.
-//
-// Especificación: docs/core/algorithms/08_Efficient_Sort.md
-// Guía por familias: docs/implementations/08_Efficient_Sort.md
-//
-// Contrato: las cuatro funciones reciben `number[] | null` (con negativos, cero
-// y duplicados) y devuelven los valores en orden ascendente conservando todas
-// las repeticiones, o `null` si la entrada es ausente. El array vacío `[]` es
-// una salida presente, distinguible de `null`. No hay excepciones de validación
-// y no se llama a `sort()` de la biblioteca estándar.
-//
-// Propiedad y mutación (V1 OO, familia F1):
-//   `quickSort` y `heapSort` ordenan el array recibido in-place y devuelven ESE
-//   mismo array (`===`);
-//   `mergeSort` y `redBlackTreeSort` devuelven un array NUEVO y no tocan la
-//   entrada, ni siquiera con 0 o 1 elemento.
-//
-// Superficie de prueba (Vía B): `heapBuild`, `siftDown`, `rbEmpty`, `rbInsert`,
-// `rbToSequence` y `rbRoot` son la superficie mínima de paso e inspección de
-// solo lectura; la comprobación de invariantes vive en `test/`.
+// Ordenamientos por comparación del módulo 08. El contrato, la propiedad de la
+// salida y las cotas están en el README; aquí solo queda lo propio de TypeScript:
+// `null` es la ausencia y el array mutable es la representación plana elegida.
+// No se llama a `sort()` de la biblioteca estándar.
 
 class RedBlackNode {
   key: number;
@@ -43,24 +27,24 @@ export type RedBlackNodeView = {
   readonly right: RedBlackNodeView | null;
 };
 
-/** Árbol LLRB 2-3 que usa `redBlackTreeSort`: raíz propia y nada más. */
+// Árbol LLRB 2-3 que usa `redBlackTreeSort`: raíz propia y nada más.
 export class RedBlackTree {
   #root: RedBlackNode | null = null;
 
-  /** Inserción completa: repara el camino y pinta la raíz de negro. */
+  // Inserción completa: repara el camino y pinta la raíz de negro.
   insert(value: number): void {
     const root = llrbInsert(this.#root, value);
     root.color = "black";
     this.#root = root;
   }
 
-  /** Raíz del árbol, o `null` si está vacío. */
+  // Raíz del árbol, o `null` si está vacío.
   get root(): RedBlackNode | null {
     return this.#root;
   }
 }
 
-/** Intercambio O(1) sobre el array mutable. */
+// Intercambio O(1) sobre el array mutable.
 const swap = (arr: number[], i: number, j: number): void => {
   const temp = arr[i];
   arr[i] = arr[j];
@@ -69,13 +53,10 @@ const swap = (arr: number[], i: number, j: number): void => {
 
 // --- Quick Sort -------------------------------------------------------------
 
-/**
- * Quick Sort in-place (Hoare, pivote en el índice central).
- *
- * `null` → `null`; en cualquier otro caso devuelve el mismo array ordenado.
- * Recurre solo sobre la partición menor e itera la mayor: la pila queda en
- * O(log n) aunque el tiempo sea O(n²) en el peor caso.
- */
+// Quick Sort in-place (Hoare, pivote en el índice central). `null` → `null`; en
+// cualquier otro caso devuelve el mismo array ordenado. Recurre solo sobre la partición
+// menor e itera la mayor: la pila queda en O(log n) aunque el tiempo sea O(n²) en el
+// peor caso.
 export function quickSort(arr: number[] | null): number[] | null {
   if (arr === null) return null;
   if (arr.length > 1) {
@@ -99,11 +80,8 @@ const quickSortRange = (arr: number[], low: number, high: number): void => {
   }
 };
 
-/**
- * Hoare: devuelve una frontera `p` con `low <= p < high` (no la posición final
- * del pivote). El pivote está en el índice central y no cambia durante la
- * partición.
- */
+// Hoare: devuelve una frontera `p` con `low <= p < high` (no la posición final del
+// pivote). El pivote está en el índice central y no cambia durante la partición.
 const partition = (arr: number[], low: number, high: number): number => {
   const pivot = arr[low + Math.floor((high - low) / 2)];
   let i = low;
@@ -120,12 +98,9 @@ const partition = (arr: number[], low: number, high: number): number => {
 
 // --- Merge Sort -------------------------------------------------------------
 
-/**
- * Merge Sort top-down y estable.
- *
- * `null` → `null`; en cualquier otro caso devuelve un array nuevo sin tocar la
- * entrada, también para 0 y 1 elemento. O(n log n) siempre y O(n) auxiliar.
- */
+// Merge Sort top-down y estable. `null` → `null`; en cualquier otro caso devuelve un
+// array nuevo sin tocar la entrada, también para 0 y 1 elemento. O(n log n) siempre y
+// O(n) auxiliar.
 export function mergeSort(arr: number[] | null): number[] | null {
   if (arr === null) return null;
   return mergeSortSlice(arr);
@@ -139,7 +114,7 @@ const mergeSortSlice = (arr: number[]): number[] => {
   return merge(left, right);
 };
 
-/** Fusión manual estable: en caso de empate gana la izquierda. */
+// Fusión manual estable: en caso de empate gana la izquierda.
 const merge = (left: number[], right: number[]): number[] => {
   const result: number[] = [];
   let i = 0;
@@ -166,12 +141,9 @@ const merge = (left: number[], right: number[]): number[] => {
 
 // --- Heap Sort --------------------------------------------------------------
 
-/**
- * Heap Sort con max-heap plano sobre el propio array.
- *
- * `null` → `null`; en cualquier otro caso devuelve el mismo array ordenado.
- * O(n log n) peor y O(1) de memoria auxiliar.
- */
+// Heap Sort con max-heap plano sobre el propio array. `null` → `null`; en cualquier
+// otro caso devuelve el mismo array ordenado. O(n log n) peor y O(1) de memoria
+// auxiliar.
 export function heapSort(arr: number[] | null): number[] | null {
   if (arr === null) return null;
   const n = arr.length;
@@ -185,7 +157,7 @@ export function heapSort(arr: number[] | null): number[] | null {
   return arr;
 }
 
-/** Construcción bottom-up del max-heap plano: O(n). */
+// Construcción bottom-up del max-heap plano: O(n).
 export function heapBuild(arr: number[] | null): number[] | null {
   if (arr === null) return null;
   const n = arr.length;
@@ -195,12 +167,9 @@ export function heapBuild(arr: number[] | null): number[] | null {
   return arr;
 }
 
-/**
- * Restaura el max-heap sobre el prefijo `arr[0, n)` descendiendo desde `root`.
- *
- * Precondición: `0 <= root < n <= arr.length`; si no se cumple devuelve `null`
- * sin mutar el array. Iterativo (sin pila) y O(log n).
- */
+// Restaura el max-heap sobre el prefijo `arr[0, n)` descendiendo desde `root`.
+// Precondición: `0 <= root < n <= arr.length`; si no se cumple devuelve `null` sin
+// mutar el array. Iterativo (sin pila) y O(log n).
 export function siftDown(
   arr: number[] | null,
   n: number,
@@ -225,13 +194,9 @@ export function siftDown(
 
 // --- Árbol rojo-negro LLRB (2-3) -------------------------------------------
 
-/**
- * Ordena insertando cada valor en un LLRB 2-3 con contador y emitiendo las
- * claves in-order.
- *
- * `null` → `null`; en cualquier otro caso devuelve un array nuevo. Construir
- * cuesta O(n log(d + 1)) con `d` claves distintas y emitir, Θ(n).
- */
+// Ordena insertando cada valor en un LLRB 2-3 con contador y emitiendo las claves
+// in-order. `null` → `null`; en cualquier otro caso devuelve un array nuevo. Construir
+// cuesta O(n log(d + 1)) con `d` claves distintas y emitir, Θ(n).
 export function redBlackTreeSort(arr: number[] | null): number[] | null {
   if (arr === null) return null;
   const tree = new RedBlackTree();
@@ -241,7 +206,7 @@ export function redBlackTreeSort(arr: number[] | null): number[] | null {
   return rbToSequence(tree);
 }
 
-/** `isRed(null)` es `false` y nunca se leen campos de `null`. */
+// `isRed(null)` es `false` y nunca se leen campos de `null`.
 const isRed = (node: RedBlackNode | null): boolean =>
   node !== null && node.color === "red";
 
@@ -252,14 +217,14 @@ const recolor = (node: RedBlackNode | null): void => {
   if (node !== null) node.color = opposite(node.color);
 };
 
-/** Cambio de colores: el nodo pasa a rojo y sus dos hijos rojos a negros. */
+// Cambio de colores: el nodo pasa a rojo y sus dos hijos rojos a negros.
 const flipColors = (node: RedBlackNode): void => {
   node.color = opposite(node.color);
   recolor(node.left);
   recolor(node.right);
 };
 
-/** Rotación izquierda: el enlace rojo derecho sube y se hace izquierdo. */
+// Rotación izquierda: el enlace rojo derecho sube y se hace izquierdo.
 const rotateLeft = (node: RedBlackNode): RedBlackNode => {
   const child = node.right;
   if (child === null) return node;
@@ -270,7 +235,7 @@ const rotateLeft = (node: RedBlackNode): RedBlackNode => {
   return child;
 };
 
-/** Rotación derecha: el enlace rojo izquierdo sube y se hace derecho. */
+// Rotación derecha: el enlace rojo izquierdo sube y se hace derecho.
 const rotateRight = (node: RedBlackNode): RedBlackNode => {
   const child = node.left;
   if (child === null) return node;
@@ -281,10 +246,8 @@ const rotateRight = (node: RedBlackNode): RedBlackNode => {
   return child;
 };
 
-/**
- * Inserción LLRB 2-3 de referencia, sin enlaces al padre. Devuelve la raíz del
- * subárbol, que puede ser roja: ennegrecerla es tarea de `RedBlackTree.insert`.
- */
+// Inserción LLRB 2-3 de referencia, sin enlaces al padre. Devuelve la raíz del
+// subárbol, que puede ser roja: ennegrecerla es tarea de `RedBlackTree.insert`.
 const llrbInsert = (
   node: RedBlackNode | null,
   value: number,
@@ -310,7 +273,7 @@ const llrbInsert = (
   return root;
 };
 
-/** Emisión in-order: O(n), porque `push` es O(1) amortizado. */
+// Emisión in-order: O(n), porque `push` es O(1) amortizado.
 const appendInOrder = (node: RedBlackNode | null, result: number[]): void => {
   if (node === null) return;
   appendInOrder(node.left, result);
@@ -320,24 +283,24 @@ const appendInOrder = (node: RedBlackNode | null, result: number[]): void => {
   appendInOrder(node.right, result);
 };
 
-/** Árbol vacío: punto de partida de la superficie de prueba. */
+// Árbol vacío: punto de partida de la superficie de prueba.
 export function rbEmpty(): RedBlackTree {
   return new RedBlackTree();
 }
 
-/** Inserción completa en el árbol (repara y ennegrece la raíz). */
+// Inserción completa en el árbol (repara y ennegrece la raíz).
 export function rbInsert(tree: RedBlackTree, value: number): void {
   tree.insert(value);
 }
 
-/** Recorrido in-order: emite cada clave tantas veces como se insertó. */
+// Recorrido in-order: emite cada clave tantas veces como se insertó.
 export function rbToSequence(tree: RedBlackTree): number[] | null {
   const result: number[] = [];
   appendInOrder(tree.root, result);
   return result;
 }
 
-/** Inspector de solo lectura: raíz del árbol, o `null` si está vacío. */
+// Inspector de solo lectura: raíz del árbol, o `null` si está vacío.
 export function rbRoot(tree: RedBlackTree): RedBlackNodeView | null {
   return tree.root;
 }
